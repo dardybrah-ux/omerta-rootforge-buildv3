@@ -73,7 +73,7 @@ dependencies {
     implementation("androidx.core:core-splashscreen:1.0.1")
 
     // Material3 XML Theme Resources
-    implementation("com.google.android.material:material:1.11.0")
+    implementation("com.google.android.material:material:1.12.0")
 
     // Hilt DI — matches the pattern used across the OMERTA suite
     implementation("com.google.dagger:hilt-android:2.52")
