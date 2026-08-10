@@ -6,7 +6,7 @@ import okhttp3.RequestBody
 import retrofit2.Response
 import retrofit2.http.*
 
-/** Mirrors backend/app/routers/*.py exactly — one Kotlin interface per FastAPI router. */
+/** Mirrors the Python router modules under backend/app/routers — one Kotlin interface per FastAPI router. */.py exactly — one Kotlin interface per FastAPI router. */
 interface RootforgeApi {
 
     // devices.py
