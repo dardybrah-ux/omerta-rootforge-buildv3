@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.omerta.rootforge.ui.navigation.Screen
@@ -19,6 +20,7 @@ private fun iconFor(screen: Screen) = when (screen) {
     Screen.Settings -> Icons.Filled.Settings
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OmertaScaffold(
     navController: NavHostController,

@@ -3,6 +3,8 @@ package com.omerta.rootforge.ui.screens.otg
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -34,7 +36,7 @@ fun OtgScreen(navController: NavHostController) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Connected USB Devices", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                 IconButton(onClick = { vm.scanDevices() }) {
-                    Icon(androidx.compose.material.icons.Icons.Filled.Refresh, contentDescription = "Rescan")
+                    Icon(Icons.Filled.Refresh, contentDescription = "Rescan")
                 }
             }
             if (state.scanning) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())

@@ -21,6 +21,7 @@ import com.omerta.rootforge.ui.theme.ThemeViewModel
  * secret key: the person pairs the app to their own backend and token here, and
  * nothing sensitive ever ships inside the APK.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(navController: NavHostController) {
     val vm: SettingsViewModel = hiltViewModel()

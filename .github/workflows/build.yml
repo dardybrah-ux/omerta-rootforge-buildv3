@@ -30,6 +30,13 @@ jobs:
             -storepass omertaforge -keypass omertaforge \
             -dname "CN=OMERTA, OU=ROOTFORGE, O=OMERTA, L=Unknown, S=Unknown, C=US"
 
+      - name: Configure CI Gradle memory
+        run: |
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8/' gradle.properties
+          echo 'org.gradle.workers.max=2' >> gradle.properties
+          echo "=== CI GRADLE SETTINGS ==="
+          cat gradle.properties
+
       - name: Build signed release APK
         run: ./gradlew assembleRelease --no-daemon --stacktrace
 
