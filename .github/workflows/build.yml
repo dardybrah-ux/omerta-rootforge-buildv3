@@ -23,28 +23,24 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Build debug-signed release APK
-        run: ./gradlew assembleRelease --no-daemon
-
-      - name: Build AAB
-        run: ./gradlew bundleRelease --no-daemon
-
-      - name: Sign APK with a generated debug-style key
+      - name: Generate CI signing keystore
         run: |
-          keytool -genkeypair -v -keystore omerta-rootforge.keystore -alias omerta \
+          keytool -genkeypair -v -keystore app/ci-release.keystore -alias omerta \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass omertaforge -keypass omertaforge \
             -dname "CN=OMERTA, OU=ROOTFORGE, O=OMERTA, L=Unknown, S=Unknown, C=US"
-          $ANDROID_HOME/build-tools/*/apksigner sign \
-            --ks omerta-rootforge.keystore --ks-pass pass:omertaforge \
-            --out OMERTA-ROOTFORGE-signed.apk \
-            app/build/outputs/apk/release/app-release-unsigned.apk
+
+      - name: Build signed release APK
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Build AAB
+        run: ./gradlew bundleRelease --no-daemon --stacktrace
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: OMERTA-ROOTFORGE-apk
-          path: OMERTA-ROOTFORGE-signed.apk
+          path: app/build/outputs/apk/release/app-release.apk
 
       - name: Upload AAB artifact
         uses: actions/upload-artifact@v4
@@ -59,7 +55,7 @@ jobs:
           tag_name: build-${{ github.run_number }}
           name: OMERTA ROOTFORGE build ${{ github.run_number }}
           files: |
-            OMERTA-ROOTFORGE-signed.apk
+            app/build/outputs/apk/release/app-release.apk
             app/build/outputs/bundle/release/app-release.aab
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
