@@ -1,0 +1,68 @@
+{
+  "odin": [
+    {"id": "bl", "label": "BL", "partition": "bootloader", "description": "Bootloader image — low-level boot firmware. Flash carefully.", "required": true},
+    {"id": "ap", "label": "AP", "partition": "system", "description": "PDA / Android OS — main system partition. The largest component.", "required": true},
+    {"id": "cp", "label": "CP", "partition": "modem", "description": "Phone / Modem — baseband radio firmware. Affects cellular connectivity.", "required": true},
+    {"id": "csc", "label": "CSC", "partition": "csc", "description": "Consumer Software Customization — region, carrier settings, and apps. Wipes data if CSC differs.", "required": false},
+    {"id": "csc_home", "label": "CSC (Home)", "partition": "csc_home", "description": "Home CSC — keeps user data when flashing same-region firmware.", "required": false},
+    {"id": "pit", "label": "PIT", "partition": "pit", "description": "Partition Information Table — redefines partition layout. Only use when repartitioning.", "required": false},
+    {"id": "ums", "label": "UMS", "partition": "ums", "description": "USB Mass Storage emulation firmware (legacy).", "required": false}
+  ],
+  "fastboot": [
+    {"id": "boot", "label": "boot", "partition": "boot", "description": "Boot image — kernel + ramdisk. Flash patched boot.img for Magisk root.", "required": false},
+    {"id": "init_boot", "label": "init_boot", "partition": "init_boot", "description": "Init boot — ramdisk only (Android 13+). Flash patched for root.", "required": false},
+    {"id": "recovery", "label": "recovery", "partition": "recovery", "description": "Recovery image — TWRP, OrangeFox, or stock recovery.", "required": false},
+    {"id": "system", "label": "system", "partition": "system", "description": "System partition — Android OS. Use 'fastboot update' for OTAs.", "required": false},
+    {"id": "vendor", "label": "vendor", "partition": "vendor", "description": "Vendor partition — HALs and drivers.", "required": false},
+    {"id": "product", "label": "product", "partition": "product", "description": "Product partition — OEM apps and configs.", "required": false},
+    {"id": "vbmeta", "label": "vbmeta", "partition": "vbmeta", "description": "Verified boot metadata — flash with --disable-verity --disable-verification to bypass.", "required": false},
+    {"id": "super", "label": "super", "partition": "super", "description": "Super partition — dynamic partitions container.", "required": false},
+    {"id": "userdata", "label": "userdata", "partition": "userdata", "description": "User data — flash to wipe (format: ext4/f2fs).", "required": false},
+    {"id": "radio", "label": "radio", "partition": "radio", "description": "Radio / modem firmware.", "required": false},
+    {"id": "bootloader_a", "label": "bootloader_a", "partition": "bootloader_a", "description": "Slot A bootloader (A/B devices).", "required": false},
+    {"id": "bootloader_b", "label": "bootloader_b", "partition": "bootloader_b", "description": "Slot B bootloader (A/B devices).", "required": false}
+  ],
+  "heimdall": [
+    {"id": "boot", "label": "Boot", "partition": "boot", "description": "Boot image (kernel + ramdisk)", "required": false},
+    {"id": "recovery", "label": "Recovery", "partition": "recovery", "description": "Recovery image", "required": false},
+    {"id": "system", "label": "System", "partition": "system", "description": "Android OS partition", "required": false},
+    {"id": "kernel", "label": "Kernel", "partition": "kernel", "description": "Standalone kernel image", "required": false},
+    {"id": "modem", "label": "Modem", "partition": "modem", "description": "Baseband radio firmware", "required": false},
+    {"id": "cache", "label": "Cache", "partition": "cache", "description": "Cache partition", "required": false},
+    {"id": "dbdata", "label": "dbdata", "partition": "dbdata", "description": "Database data partition", "required": false},
+    {"id": "param", "label": "Param", "partition": "param", "description": "Parameter partition", "required": false}
+  ],
+  "twrp": [
+    {"id": "system", "label": "System", "partition": "system", "description": "Flash system.img or custom ROM zip", "required": false},
+    {"id": "boot", "label": "Boot", "partition": "boot", "description": "Flash boot.img or custom kernel", "required": false},
+    {"id": "recovery", "label": "Recovery", "partition": "recovery", "description": "Flash another recovery image", "required": false},
+    {"id": "vendor", "label": "Vendor", "partition": "vendor", "description": "Flash vendor.img", "required": false},
+    {"id": "data", "label": "Data", "partition": "userdata", "description": "Format data (encryption wipe)", "required": false},
+    {"id": "cache", "label": "Cache", "partition": "cache", "description": "Wipe cache partition", "required": false},
+    {"id": "dalvik", "label": "Dalvik", "partition": "dalvik_cache", "description": "Wipe dalvik art cache", "required": false},
+    {"id": "zip", "label": "Install ZIP", "partition": "zip", "description": "Flash any flashable zip (Magisk, ROM, mods)", "required": false}
+  ],
+  "sp_flash_tool": [
+    {"id": "preloader", "label": "Preloader", "partition": "preloader", "description": "MTK preloader — do not flash unless you know exactly why.", "required": false},
+    {"id": "boot", "label": "Boot", "partition": "boot", "description": "Boot image (kernel + ramdisk)", "required": false},
+    {"id": "recovery", "label": "Recovery", "partition": "recovery", "description": "Recovery image", "required": false},
+    {"id": "system", "label": "System", "partition": "system", "description": "Android OS partition", "required": false},
+    {"id": "userdata", "label": "userdata", "partition": "userdata", "description": "User data — flashing wipes this", "required": false}
+  ],
+  "qfil": [
+    {"id": "firehose", "label": "Firehose Programmer", "partition": "firehose", "description": "Loader binary required before any other partition can be flashed in EDL.", "required": true},
+    {"id": "rawprogram", "label": "rawprogram XML", "partition": "rawprogram", "description": "Describes exact flash layout and image files.", "required": true},
+    {"id": "patch0", "label": "patch0 XML", "partition": "patch0", "description": "Post-flash patch table applied after rawprogram.", "required": true}
+  ],
+  "mtkclient": [
+    {"id": "boot", "label": "boot", "partition": "boot", "description": "Boot partition, read/write via mtkclient's payload exploit.", "required": false},
+    {"id": "recovery", "label": "recovery", "partition": "recovery", "description": "Recovery partition.", "required": false},
+    {"id": "userdata", "label": "userdata", "partition": "userdata", "description": "User data partition — full read/write/erase supported.", "required": false},
+    {"id": "full_dump", "label": "Full Dump", "partition": "all", "description": "Read the entire flash to a backup image before making changes.", "required": false}
+  ],
+  "edl": [
+    {"id": "firehose", "label": "Firehose Programmer", "partition": "firehose", "description": "Device/chipset-specific Firehose loader required by edl.", "required": true},
+    {"id": "gpt", "label": "GPT Backup", "partition": "gpt", "description": "Partition table — back this up before writing anything else.", "required": false},
+    {"id": "userdata", "label": "userdata", "partition": "userdata", "description": "User data partition.", "required": false}
+  ]
+}

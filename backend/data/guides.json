@@ -1,0 +1,625 @@
+[
+  {
+    "id": "guide_root_samsung",
+    "title": "Root Samsung Galaxy (Magisk)",
+    "manufacturer": "Samsung",
+    "category": "rooting",
+    "risk_level": "high",
+    "estimated_time": "30-45 min",
+    "description": "Complete guide to rooting Samsung devices using Magisk. Covers bootloader unlock, patched boot image, and flashing via Odin/Heimdall.",
+    "steps": [
+      {
+        "order": 1,
+        "instruction": "Enable Developer Options \u2014 Go to Settings > About phone > Software information. Tap 'Build number' 7 times until you see 'Developer mode has been enabled.'",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 2,
+        "instruction": "Enable OEM Unlocking & USB Debugging \u2014 Go to Settings > Developer options. Enable 'OEM unlocking' and 'USB debugging'. OEM unlocking is REQUIRED \u2014 without it, you cannot flash custom firmware.",
+        "command": null,
+        "warning": "Enabling OEM unlocking will trip the Knox eFuse and void your warranty. This is permanent and irreversible."
+      },
+      {
+        "order": 3,
+        "instruction": "Boot to Download Mode \u2014 Power off the device. Press and hold Volume Up + Volume Down, then connect USB cable while holding both buttons. When the warning screen appears, press Volume Up to continue.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 4,
+        "instruction": "Unlock Bootloader \u2014 In Download Mode, long-press Volume Up to unlock the bootloader. This will wipe ALL data. The device will reboot and perform a factory reset.",
+        "command": null,
+        "warning": "ALL USER DATA WILL BE ERASED. Back up everything before proceeding."
+      },
+      {
+        "order": 5,
+        "instruction": "Download Stock Firmware \u2014 Download your device's stock firmware from SamMobile, SamFirm, or Frija. Match your exact model number (e.g. SM-G998B) and region (CSC code).",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 6,
+        "instruction": "Extract boot.img \u2014 Extract the AP .tar.md5 file from the firmware. Inside, find and extract boot.img (or init_boot.img on Android 13+).",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 7,
+        "instruction": "Patch boot.img with Magisk \u2014 Install Magisk APK on your device. Open Magisk > Install > Select and Patch a File. Choose the extracted boot.img. Magisk will create magisk_patched-XXXXX.img in Downloads.",
+        "command": "adb push magisk_patched-27000_Random.img /sdcard/Download/",
+        "warning": null
+      },
+      {
+        "order": 8,
+        "instruction": "Flash Patched boot.img via Odin \u2014 Boot to Download Mode. Open Odin on PC. Put the patched boot.img in the AP slot. Ensure 'Auto Reboot' is checked. Click Start.",
+        "command": null,
+        "warning": "Do NOT flash the full AP .tar.md5 in Odin's AP slot \u2014 only the patched boot.img. Flashing the full AP will overwrite your patched boot image."
+      },
+      {
+        "order": 9,
+        "instruction": "Verify Root \u2014 After reboot, open Magisk app. It should show 'Installed' with the version number. Run a root check to confirm su binary is functional.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 10,
+        "instruction": "Hide Root (Optional) \u2014 Enable Zygisk in Magisk settings. Add apps to DenyList to hide root from banking and streaming apps. Install Play Integrity Fix module for SafetyNet/Play Integrity bypass.",
+        "command": null,
+        "warning": null
+      }
+    ]
+  },
+  {
+    "id": "guide_root_pixel",
+    "title": "Root Google Pixel (Magisk)",
+    "manufacturer": "Google Pixel",
+    "category": "rooting",
+    "risk_level": "medium",
+    "estimated_time": "15-20 min",
+    "description": "Rooting Pixel devices is the simplest \u2014 official bootloader unlock and direct boot.img patching via Fastboot.",
+    "steps": [
+      {
+        "order": 1,
+        "instruction": "Enable Developer Options & OEM Unlocking \u2014 Settings > About phone > Build number (tap 7x). Then Settings > System > Developer options. Enable OEM unlocking and USB debugging.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 2,
+        "instruction": "Unlock Bootloader \u2014 Boot to fastboot mode (Vol Down + Power). Run the unlock command on your computer.",
+        "command": "fastboot flashing unlock",
+        "warning": "This wipes all data. Press Volume Up to confirm on device."
+      },
+      {
+        "order": 3,
+        "instruction": "Download Factory Image \u2014 Download the factory image for your exact Pixel model and build number from Google's Factory Image archive. Extract the .zip and the inner .zip inside it.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 4,
+        "instruction": "Extract boot.img \u2014 Find boot.img (or init_boot.img on Pixel 7+/Android 13+) in the extracted factory image.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 5,
+        "instruction": "Patch with Magisk \u2014 Transfer boot.img to your phone. Open Magisk > Install > Select and Patch a File. Transfer the patched file back to your computer.",
+        "command": "adb pull /sdcard/Download/magisk_patched-27000.img",
+        "warning": null
+      },
+      {
+        "order": 6,
+        "instruction": "Flash Patched boot.img \u2014 Boot to fastboot mode. Flash the patched image to the boot partition.",
+        "command": "fastboot flash boot magisk_patched-27000.img",
+        "warning": null
+      },
+      {
+        "order": 7,
+        "instruction": "Reboot and Verify \u2014 Reboot the device and open Magisk to verify root is active.",
+        "command": "fastboot reboot",
+        "warning": null
+      }
+    ]
+  },
+  {
+    "id": "guide_bootloader_samsung",
+    "title": "Unlock Samsung Bootloader",
+    "manufacturer": "Samsung",
+    "category": "bootloader",
+    "risk_level": "critical",
+    "estimated_time": "10 min",
+    "description": "Samsung bootloader unlock procedure. Note: This trips the Knox eFuse permanently and voids warranty.",
+    "steps": [
+      {
+        "order": 1,
+        "instruction": "Backup All Data \u2014 Bootloader unlock triggers a full factory reset. Back up photos, contacts, apps, and internal storage to a computer or cloud.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 2,
+        "instruction": "Enable Developer Options \u2014 Settings > About phone > Software information > Tap Build number 7 times.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 3,
+        "instruction": "Enable OEM Unlocking \u2014 Settings > Developer options > Enable 'OEM unlocking'. This is the master toggle that allows bootloader unlock.",
+        "command": null,
+        "warning": "If OEM unlocking is greyed out, your device may be carrier-locked. Contact your carrier or check region restrictions."
+      },
+      {
+        "order": 4,
+        "instruction": "Enable USB Debugging \u2014 In Developer options, enable 'USB debugging' for ADB communication.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 5,
+        "instruction": "Boot to Download Mode \u2014 Power off. Hold Vol Up + Vol Down, connect USB. When warning appears, press Vol Up.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 6,
+        "instruction": "Unlock Bootloader \u2014 In Download Mode, long-press Volume Up to unlock. Device will factory reset and reboot.",
+        "command": null,
+        "warning": "Knox warranty bit will be tripped to 0x01. This is PERMANENT and cannot be undone. Samsung Pay, Secure Folder, and Samsung Pass will stop working."
+      },
+      {
+        "order": 7,
+        "instruction": "Reboot and Set Up \u2014 After the factory reset, set up your device. OEM unlocking will remain enabled. You can now flash custom firmware.",
+        "command": null,
+        "warning": null
+      }
+    ]
+  },
+  {
+    "id": "guide_bootloader_pixel",
+    "title": "Unlock Pixel Bootloader",
+    "manufacturer": "Google Pixel",
+    "category": "bootloader",
+    "risk_level": "low",
+    "estimated_time": "5 min",
+    "description": "Official and straightforward bootloader unlock for Google Pixel devices.",
+    "steps": [
+      {
+        "order": 1,
+        "instruction": "Enable OEM Unlocking \u2014 Settings > Developer options > OEM unlocking = ON",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 2,
+        "instruction": "Boot to Fastboot Mode \u2014 Power off, then hold Volume Down + Power until you see the fastboot screen.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 3,
+        "instruction": "Connect to PC & Unlock \u2014 Connect USB. Run:",
+        "command": "fastboot flashing unlock",
+        "warning": "Press Volume Up on device to confirm. All data will be wiped."
+      },
+      {
+        "order": 4,
+        "instruction": "Reboot \u2014 Reboot the device normally after unlock completes.",
+        "command": "fastboot reboot",
+        "warning": null
+      }
+    ]
+  },
+  {
+    "id": "guide_flash_odin",
+    "title": "Flash Firmware with Odin",
+    "manufacturer": "Samsung",
+    "category": "flashing",
+    "risk_level": "high",
+    "estimated_time": "20-30 min",
+    "description": "Complete walkthrough of flashing Samsung firmware using Odin. Covers all slots, PIT files, and repartitioning.",
+    "steps": [
+      {
+        "order": 1,
+        "instruction": "Download Odin \u2014 Download Odin v3.13.1 or v3.14.4 (for newer devices). Extract the .zip on your Windows PC.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 2,
+        "instruction": "Get Firmware \u2014 Download firmware matching your model and region from SamMobile, SamFirm, or Frija. The file will be a .tar.md5 archive.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 3,
+        "instruction": "Extract Firmware \u2014 Extract the .zip to get the individual .tar.md5 files: AP, BL, CP, CSC (and sometimes HOME_CSC).",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 4,
+        "instruction": "Boot to Download Mode \u2014 Power off. Hold Vol Up + Vol Down + USB cable. Press Vol Up at warning screen.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 5,
+        "instruction": "Load Files into Odin \u2014 Click each slot button and select the corresponding file:\n\u2022 BL slot \u2192 BL_xxx.tar.md5\n\u2022 AP slot \u2192 AP_xxx.tar.md5\n\u2022 CP slot \u2192 CP_xxx.tar.md5\n\u2022 CSC slot \u2192 CSC_xxx.tar.md5 (wipes data) or HOME_CSC_xxx.tar.md5 (keeps data)",
+        "command": null,
+        "warning": "Only use HOME_CSC if you want to keep your data. Regular CSC will factory reset."
+      },
+      {
+        "order": 6,
+        "instruction": "Configure Options \u2014 Ensure only 'Auto Reboot' and 'F. Reset Time' are checked. Do NOT check 'Re-Partition' unless you're also loading a PIT file.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 7,
+        "instruction": "Flash \u2014 Click Start. Wait for the progress bar to fill and the green PASS! message. The device will reboot automatically.",
+        "command": null,
+        "warning": "Do NOT disconnect the USB cable during flashing. This can brick your device."
+      },
+      {
+        "order": 8,
+        "instruction": "First Boot \u2014 First boot after flashing may take 5-10 minutes. This is normal \u2014 the device is optimizing apps.",
+        "command": null,
+        "warning": null
+      }
+    ]
+  },
+  {
+    "id": "guide_flash_heimdall",
+    "title": "Flash Firmware with Heimdall",
+    "manufacturer": "Samsung",
+    "category": "flashing",
+    "risk_level": "high",
+    "estimated_time": "20-30 min",
+    "description": "Cross-platform alternative to Odin. Flash Samsung firmware on macOS, Linux, or Windows.",
+    "steps": [
+      {
+        "order": 1,
+        "instruction": "Install Heimdall \u2014 macOS: brew install heimdall\nLinux: apt install heimdall-flash\nWindows: Download heimdall_suite.zip and install drivers.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 2,
+        "instruction": "Extract Firmware \u2014 Extract the .tar.md5 firmware. Note the individual .img files inside for each partition.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 3,
+        "instruction": "Boot to Download Mode \u2014 Power off, hold Vol Up + Vol Down + USB. Press Vol Up at warning.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 4,
+        "instruction": "Flash Partitions \u2014 Use heimdall flash with --<partition> flags:",
+        "command": "heimdall flash --BOOT boot.img --RECOVERY recovery.img --SYSTEM system.img",
+        "warning": null
+      },
+      {
+        "order": 5,
+        "instruction": "Wait for Completion \u2014 Heimdall will show a progress bar. Wait for 'Flash complete!' message. Device reboots automatically.",
+        "command": null,
+        "warning": null
+      }
+    ]
+  },
+  {
+    "id": "guide_flash_fastboot",
+    "title": "Flash Partitions with Fastboot",
+    "manufacturer": "Universal",
+    "category": "flashing",
+    "risk_level": "medium",
+    "estimated_time": "15-20 min",
+    "description": "Flash boot, recovery, system, and other partitions using Fastboot. For Pixel, OnePlus, Xiaomi, and other non-Samsung devices.",
+    "steps": [
+      {
+        "order": 1,
+        "instruction": "Install Platform Tools \u2014 Download Android SDK Platform Tools from developer.android.com. Extract and add to PATH.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 2,
+        "instruction": "Boot to Fastboot Mode \u2014 Power off, hold Vol Down + Power. Or via ADB:",
+        "command": "adb reboot bootloader",
+        "warning": null
+      },
+      {
+        "order": 3,
+        "instruction": "Verify Connection \u2014 Confirm the device is detected by fastboot.",
+        "command": "fastboot devices",
+        "warning": "If no device appears, check USB cable and drivers (Windows). On Linux, add udev rules for your device manufacturer."
+      },
+      {
+        "order": 4,
+        "instruction": "Flash Partitions \u2014 Flash each partition:",
+        "command": "fastboot flash boot boot.img\nfastboot flash recovery twrp.img\nfastboot flash system system.img",
+        "warning": null
+      },
+      {
+        "order": 5,
+        "instruction": "Flash vbmeta (if needed) \u2014 To disable verified boot when flashing custom images:",
+        "command": "fastboot flash vbmeta --disable-verity --disable-verification vbmeta.img",
+        "warning": null
+      },
+      {
+        "order": 6,
+        "instruction": "Reboot \u2014 Reboot the device to apply changes and boot into the new system.",
+        "command": "fastboot reboot",
+        "warning": null
+      }
+    ]
+  },
+  {
+    "id": "guide_twrp_install",
+    "title": "Install TWRP Recovery",
+    "manufacturer": "Universal",
+    "category": "recovery",
+    "risk_level": "medium",
+    "estimated_time": "10-15 min",
+    "description": "Flash Team Win Recovery Project (TWRP) custom recovery for backups, custom ROMs, and mods.",
+    "steps": [
+      {
+        "order": 1,
+        "instruction": "Download TWRP \u2014 Download the correct TWRP image for your device from twrp.me. Verify model number matches exactly.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 2,
+        "instruction": "Boot to Fastboot \u2014 Boot the device into fastboot/bootloader mode via ADB.",
+        "command": "adb reboot bootloader",
+        "warning": null
+      },
+      {
+        "order": 3,
+        "instruction": "Temporary Boot TWRP \u2014 First, temporarily boot to verify it works:",
+        "command": "fastboot boot twrp.img",
+        "warning": null
+      },
+      {
+        "order": 4,
+        "instruction": "Flash TWRP Permanently \u2014 If TWRP boots successfully, flash it:",
+        "command": "fastboot flash recovery twrp.img",
+        "warning": null
+      },
+      {
+        "order": 5,
+        "instruction": "Reboot to Recovery \u2014 Select 'Recovery' from the bootloader menu, or:",
+        "command": "adb reboot recovery",
+        "warning": "On A/B partition devices, flashing recovery is not recommended. Use 'fastboot boot' each time instead, or install TWRP as a Magisk module."
+      }
+    ]
+  },
+  {
+    "id": "guide_frp_bypass",
+    "title": "FRP Lock Bypass Guide",
+    "manufacturer": "Universal",
+    "category": "unlock",
+    "risk_level": "high",
+    "estimated_time": "15-30 min",
+    "description": "Techniques for bypassing Factory Reset Protection when locked out. For device recovery only \u2014 use on devices you own.",
+    "steps": [
+      {
+        "order": 1,
+        "instruction": "Method 1: ADB Bypass \u2014 If USB debugging was enabled before reset, connect via ADB and remove FRP files:",
+        "command": "adb shell rm /data/system/gatekeeper.password.key\nadb shell rm /data/system/gatekeeper.pattern.key",
+        "warning": "Only works on older Android versions and with ADB access."
+      },
+      {
+        "order": 2,
+        "instruction": "Method 2: Recovery Flash \u2014 Boot to custom recovery (TWRP). Mount /data and remove FRP files through the file manager.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 3,
+        "instruction": "Method 3: Odin/Heimdall Flash \u2014 Flash full stock firmware with HOME_CSC to reset the device without triggering FRP.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 4,
+        "instruction": "Method 4: TalkBack Exploit \u2014 On some Android versions, activate TalkBack, navigate to settings via help links, and bypass the setup wizard. This is patched on newer versions.",
+        "command": null,
+        "warning": null
+      }
+    ]
+  },
+  {
+    "id": "guide_custom_rom",
+    "title": "Install a Custom ROM (LineageOS)",
+    "manufacturer": "Universal",
+    "category": "custom_rom",
+    "risk_level": "high",
+    "estimated_time": "45-60 min",
+    "description": "Complete guide to installing LineageOS or any custom ROM. Covers backup, wipe, flash, and GApps.",
+    "steps": [
+      {
+        "order": 1,
+        "instruction": "Unlock Bootloader \u2014 Follow the bootloader unlock guide for your device first.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 2,
+        "instruction": "Install Custom Recovery \u2014 Flash TWRP via Fastboot. See the TWRP installation guide.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 3,
+        "instruction": "Full Backup \u2014 Boot to TWRP. Go to Backup > Select System, Data, Boot, Recovery. Backup to internal storage or SD card.",
+        "command": null,
+        "warning": "This backup is your lifeline. Copy it to your computer after backup completes."
+      },
+      {
+        "order": 4,
+        "instruction": "Wipe Device \u2014 In TWRP: Wipe > Advanced Wipe > Select Dalvik, Cache, System, Data. Swipe to wipe.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 5,
+        "instruction": "Flash ROM \u2014 In TWRP: Install > Select the custom ROM .zip file. Swipe to confirm.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 6,
+        "instruction": "Flash GApps (Optional) \u2014 If the ROM doesn't include Google apps, flash a GApps package immediately after the ROM.",
+        "command": null,
+        "warning": "GApps must be flashed in the same session before first boot. The ROM and GApps must be for the same Android version."
+      },
+      {
+        "order": 7,
+        "instruction": "Flash Magisk (Optional) \u2014 Flash Magisk APK renamed to .zip in TWRP, or patch boot.img after first boot.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 8,
+        "instruction": "Reboot & First Boot \u2014 Reboot to System. First boot takes 5-15 minutes. Be patient.",
+        "command": null,
+        "warning": null
+      }
+    ]
+  },
+  {
+    "id": "guide_backup",
+    "title": "Complete Backup Strategy",
+    "manufacturer": "Universal",
+    "category": "backup",
+    "risk_level": "low",
+    "estimated_time": "20-30 min",
+    "description": "How to create a full nandroid backup and back up all data before modifying your device.",
+    "steps": [
+      {
+        "order": 1,
+        "instruction": "Nandroid Backup (TWRP) \u2014 Boot to TWRP > Backup > Select System, Data, Boot, Recovery, Vendor. Swipe to backup. This creates a restorable image of your entire phone.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 2,
+        "instruction": "Copy Backup to PC \u2014 Connect phone to PC via USB. Copy the TWRP backup folder from /TWRP/BACKUPS/ to your computer.",
+        "command": null,
+        "warning": "If you wipe internal storage, the backup on your phone is lost. Always copy to PC."
+      },
+      {
+        "order": 3,
+        "instruction": "ADB Backup (App Data) \u2014 For app-specific data backup:",
+        "command": "adb backup -apk -shared -all -f full_backup.ab",
+        "warning": null
+      },
+      {
+        "order": 4,
+        "instruction": "Sync Photos & Media \u2014 Copy /sdcard/DCIM, /sdcard/Pictures, and /sdcard/Music to your computer.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 5,
+        "instruction": "Export Contacts \u2014 Contacts app > Settings > Export > Export to .vcf file. Copy to PC.",
+        "command": null,
+        "warning": null
+      }
+    ]
+  },
+  {
+    "id": "guide_unbrick",
+    "title": "Unbrick & Recovery Guide",
+    "manufacturer": "Universal",
+    "category": "recovery_rescue",
+    "risk_level": "critical",
+    "estimated_time": "30-90 min",
+    "description": "Recover from soft brick, bootloop, or hard brick. Different approaches for different failure modes.",
+    "steps": [
+      {
+        "order": 1,
+        "instruction": "Identify Brick Type \u2014 Soft brick: stuck on boot animation, recovery still accessible. Hard brick: no response, no recovery, no download/fastboot mode.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 2,
+        "instruction": "Soft Brick: Wipe & Reflash \u2014 Boot to recovery. Wipe cache and data. If bootloop persists, reflash stock firmware via Odin/Fastboot.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 3,
+        "instruction": "Soft Brick: TWRP Restore \u2014 If you have a TWRP backup, boot to TWRP > Restore > Select backup > Swipe to restore.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 4,
+        "instruction": "Hard Brick: Download/Fastboot Mode \u2014 Try to force Download Mode (Samsung): Vol Up + Vol Down + USB. Try Fastboot: Vol Down + Power.",
+        "command": null,
+        "warning": "If no mode is accessible, you may need EDL (Qualcomm) or have a true hard brick requiring JTAG or motherboard repair."
+      },
+      {
+        "order": 5,
+        "instruction": "Hard Brick: EDL Flash (Qualcomm) \u2014 For Qualcomm devices, enter Emergency Download Mode (EDL). Use QFIL or MSM DownloadTool to flash full firmware.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 6,
+        "instruction": "Hard Brick: MediaTek SP Flash \u2014 For MediaTek devices, use SP Flash Tool with Download Only mode. You may need a test point short on the motherboard.",
+        "command": null,
+        "warning": null
+      }
+    ]
+  },
+  {
+    "id": "guide_safetynet",
+    "title": "Pass SafetyNet & Play Integrity",
+    "manufacturer": "Universal",
+    "category": "safetynet",
+    "risk_level": "medium",
+    "estimated_time": "10 min",
+    "description": "How to pass Google SafetyNet and Play Integrity attestation after rooting with Magisk.",
+    "steps": [
+      {
+        "order": 1,
+        "instruction": "Enable Zygisk \u2014 Magisk settings > Enable Zygisk. Reboot.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 2,
+        "instruction": "Install Play Integrity Fix \u2014 Download the latest Play Integrity Fix module from the Magisk modules repository. Flash it in Magisk.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 3,
+        "instruction": "Configure DenyList \u2014 Magisk settings > DenyList > Add your banking apps, Google Play Services, and Google Play Store.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 4,
+        "instruction": "Hide Magisk App \u2014 Magisk settings > Hide the Magisk app. This repackages Magisk with a random package name.",
+        "command": null,
+        "warning": null
+      },
+      {
+        "order": 5,
+        "instruction": "Verify \u2014 Install YASNAC or Play Integrity API Checker. Run the check to confirm BASIC and DEVICE attestation pass.",
+        "command": null,
+        "warning": "STRONG attestation may still fail on some devices. This is hardware-level and may not be bypassable."
+      }
+    ]
+  }
+]

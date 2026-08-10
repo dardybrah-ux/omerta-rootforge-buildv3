@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="omerta_black">#0A0A0A</color>
+    <color name="omerta_crimson">#B01030</color>
+    <color name="omerta_silver">#C9C9C9</color>
+    <color name="omerta_surface">#161616</color>
+</resources>

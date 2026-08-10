@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- OMERTA ROOTFORGE is a general-purpose device toolkit, so it listens for any
+         USB device rather than a hardcoded vendor allowlist. -->
+    <usb-device />
+</resources>

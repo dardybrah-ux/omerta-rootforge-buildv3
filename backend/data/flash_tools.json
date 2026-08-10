@@ -1,0 +1,12 @@
+[
+  {"id": "odin", "name": "Odin", "description": "Samsung's official firmware flashing tool. Flash .tar.md5 firmware files via Download Mode.", "tool_type": "odin", "icon": "flash_on", "supported_devices": "Samsung Galaxy (all)"},
+  {"id": "heimdall", "name": "Heimdall", "description": "Cross-platform open-source Samsung flash tool. Flash .tar firmware via Download Mode.", "tool_type": "heimdall", "icon": "security", "supported_devices": "Samsung Galaxy (all)"},
+  {"id": "fastboot", "name": "Fastboot", "description": "Android's official bootloader flashing protocol. Flash partitions directly via Fastboot Mode.", "tool_type": "fastboot", "icon": "speed", "supported_devices": "Pixel, OnePlus, Xiaomi, Motorola, etc."},
+  {"id": "twrp", "name": "TWRP Recovery", "description": "Team Win Recovery Project. Flash custom ROMs, kernels, Magisk, and mods via custom recovery.", "tool_type": "twrp", "icon": "backup", "supported_devices": "Most devices (model-specific builds)"},
+  {"id": "adb", "name": "ADB (Android Debug Bridge)", "description": "Communicate with device from computer. Install APKs, push/pull files, run shell commands, sideload OTA updates.", "tool_type": "adb", "icon": "terminal", "supported_devices": "All Android devices"},
+  {"id": "sp_flash_tool", "name": "SP Flash Tool", "description": "MediaTek firmware flashing tool. Flash scatter files, recovery, and full firmware on MTK-based devices.", "tool_type": "sp_flash_tool", "icon": "memory", "supported_devices": "MediaTek (MTK) devices"},
+  {"id": "qfil", "name": "QFIL / QPST", "description": "Qualcomm Flash Image Loader. Flash firehose programmers, rawprogram XML, and patch0 XML on Qualcomm-based devices.", "tool_type": "qfil", "icon": "developer_board", "supported_devices": "Qualcomm Snapdragon devices"},
+  {"id": "msm_download", "name": "MSM DownloadTool", "description": "OnePlus's official Qualcomm flashing tool for unbricking and emergency recovery.", "tool_type": "msm_download", "icon": "build", "supported_devices": "OnePlus (Qualcomm)"},
+  {"id": "mtkclient", "name": "mtkclient", "description": "Open-source MediaTek BROM/Preloader exploit and flashing tool. Runs server-side in your Termux backend.", "tool_type": "mtkclient", "icon": "developer_board", "supported_devices": "MediaTek (MTK) devices"},
+  {"id": "edl", "name": "edl (bkerler)", "description": "Open-source Qualcomm EDL 9008 flashing and Firehose loader tool. Runs server-side in your Termux backend.", "tool_type": "edl", "icon": "developer_board", "supported_devices": "Qualcomm Snapdragon devices"}
+]
