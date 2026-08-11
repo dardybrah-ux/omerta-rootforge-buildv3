@@ -31,7 +31,9 @@ private fun iconFor(screen: Screen) = when (screen) {
     Screen.Access -> Icons.Filled.Security
     Screen.Otg -> Icons.Filled.Android
     Screen.SelfFlash -> Icons.Filled.Security
+    Screen.ExternalFlash -> Icons.Filled.Folder
     Screen.Professional -> Icons.Filled.Security
+    Screen.ToolSetup -> Icons.Filled.Settings
     Screen.Help -> Icons.Filled.HelpOutline
     Screen.Settings -> Icons.Filled.Settings
 }
