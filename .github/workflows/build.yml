@@ -5,6 +5,9 @@ on:
     branches: [main]
   workflow_dispatch: {}
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -23,46 +26,38 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      - name: Generate CI signing keystore
+      - name: Restore permanent production signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.OMERTA_KEYSTORE_B64 }}
         run: |
-          keytool -genkeypair -v -keystore app/ci-release.keystore -alias omerta \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass omertaforge -keypass omertaforge \
-            -dname "CN=OMERTA, OU=ROOTFORGE, O=OMERTA, L=Unknown, S=Unknown, C=US"
+          test -n "$KEYSTORE_B64" || { echo "Missing OMERTA_KEYSTORE_B64 secret"; exit 1; }
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > app/omerta-release.keystore
+          chmod 600 app/omerta-release.keystore
 
       - name: Configure CI Gradle memory
         run: |
           sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8/' gradle.properties
-          echo 'org.gradle.workers.max=2' >> gradle.properties
-          echo "=== CI GRADLE SETTINGS ==="
-          cat gradle.properties
+          grep -q '^org.gradle.workers.max=' gradle.properties || echo 'org.gradle.workers.max=2' >> gradle.properties
 
-      - name: Build signed release APK
-        run: ./gradlew assembleRelease --no-daemon --stacktrace
-
-      - name: Build AAB
-        run: ./gradlew bundleRelease --no-daemon --stacktrace
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: OMERTA-ROOTFORGE-apk
-          path: app/build/outputs/apk/release/app-release.apk
-
-      - name: Upload AAB artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: OMERTA-ROOTFORGE-aab
-          path: app/build/outputs/bundle/release/app-release.aab
-
-      - name: Create GitHub Release
-        if: github.event_name == 'push'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: build-${{ github.run_number }}
-          name: OMERTA ROOTFORGE build ${{ github.run_number }}
-          files: |
-            app/build/outputs/apk/release/app-release.apk
-            app/build/outputs/bundle/release/app-release.aab
+      - name: Build permanently signed private release APK and AAB
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OMERTA_KEYSTORE_PATH: ${{ github.workspace }}/app/omerta-release.keystore
+          OMERTA_KEYSTORE_PASSWORD: ${{ secrets.OMERTA_KEYSTORE_PASSWORD }}
+          OMERTA_KEY_ALIAS: ${{ secrets.OMERTA_KEY_ALIAS }}
+          OMERTA_KEY_PASSWORD: ${{ secrets.OMERTA_KEY_PASSWORD }}
+        run: |
+          ./gradlew clean assembleRelease bundleRelease --no-daemon --stacktrace
+
+      - name: Upload private APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OMERTA-ROOTFORGE-v2-private-apk
+          path: app/build/outputs/apk/release/app-release.apk
+          retention-days: 30
+
+      - name: Upload private AAB artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OMERTA-ROOTFORGE-v2-private-aab
+          path: app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30

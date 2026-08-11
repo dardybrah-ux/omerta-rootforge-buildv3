@@ -1,8 +1,20 @@
 package com.omerta.rootforge.ui.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.Android
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.PhoneIphone
+import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavHostController
@@ -11,12 +23,13 @@ import com.omerta.rootforge.ui.navigation.Screen
 import com.omerta.rootforge.ui.navigation.bottomNavItems
 
 private fun iconFor(screen: Screen) = when (screen) {
-    Screen.Dashboard -> Icons.Filled.Home
-    Screen.Flash -> Icons.Filled.FlashOn
-    Screen.Firmware -> Icons.Filled.SdStorage
-    Screen.Guides -> Icons.Filled.MenuBook
-    Screen.Mods -> Icons.Filled.Extension
-    Screen.Otg -> Icons.Filled.Usb
+    Screen.Home -> Icons.Filled.Home
+    Screen.AndroidTools -> Icons.Filled.Android
+    Screen.IosTools -> Icons.Filled.PhoneIphone
+    Screen.Firmware -> Icons.Filled.Folder
+    Screen.Access -> Icons.Filled.Security
+    Screen.Otg -> Icons.Filled.Android
+    Screen.SelfFlash -> Icons.Filled.Security
     Screen.Settings -> Icons.Filled.Settings
 }
 
