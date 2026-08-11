@@ -3,6 +3,7 @@ package com.omerta.rootforge.ui.components
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PhoneIphone
 import androidx.compose.material.icons.filled.Security
@@ -30,6 +31,8 @@ private fun iconFor(screen: Screen) = when (screen) {
     Screen.Access -> Icons.Filled.Security
     Screen.Otg -> Icons.Filled.Android
     Screen.SelfFlash -> Icons.Filled.Security
+    Screen.Professional -> Icons.Filled.Security
+    Screen.Help -> Icons.Filled.HelpOutline
     Screen.Settings -> Icons.Filled.Settings
 }
 
@@ -38,15 +41,30 @@ private fun iconFor(screen: Screen) = when (screen) {
 fun OmertaScaffold(
     navController: NavHostController,
     title: String,
-    content: @Composable (androidx.compose.foundation.layout.PaddingValues) -> Unit,
+    content: @Composable (
+        androidx.compose.foundation.layout.PaddingValues
+    ) -> Unit,
 ) {
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(title) },
                 actions = {
-                    IconButton(onClick = { navController.navigate(Screen.Settings.route) }) {
-                        Icon(Icons.Filled.Settings, contentDescription = "Settings")
+                    IconButton(
+                        onClick = { navController.navigate(Screen.Help.route) }
+                    ) {
+                        Icon(
+                            Icons.Filled.HelpOutline,
+                            contentDescription = "Tools and troubleshooting",
+                        )
+                    }
+                    IconButton(
+                        onClick = { navController.navigate(Screen.Settings.route) }
+                    ) {
+                        Icon(
+                            Icons.Filled.Settings,
+                            contentDescription = "Settings",
+                        )
                     }
                 },
             )
@@ -60,12 +78,19 @@ fun OmertaScaffold(
                         selected = currentRoute == screen.route,
                         onClick = {
                             navController.navigate(screen.route) {
-                                popUpTo(navController.graph.startDestinationId) { saveState = true }
+                                popUpTo(navController.graph.startDestinationId) {
+                                    saveState = true
+                                }
                                 launchSingleTop = true
                                 restoreState = true
                             }
                         },
-                        icon = { Icon(iconFor(screen), contentDescription = screen.label) },
+                        icon = {
+                            Icon(
+                                iconFor(screen),
+                                contentDescription = screen.label,
+                            )
+                        },
                         label = { Text(screen.label) },
                     )
                 }

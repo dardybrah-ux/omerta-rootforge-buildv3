@@ -8,9 +8,11 @@ import androidx.navigation.compose.rememberNavController
 import com.omerta.rootforge.ui.screens.access.AccessScreen
 import com.omerta.rootforge.ui.screens.androidtools.AndroidToolsScreen
 import com.omerta.rootforge.ui.screens.firmwarevault.FirmwareVaultScreen
+import com.omerta.rootforge.ui.screens.help.HelpCenterScreen
 import com.omerta.rootforge.ui.screens.home.HomeScreen
 import com.omerta.rootforge.ui.screens.iostools.IosToolsScreen
 import com.omerta.rootforge.ui.screens.otg.OtgScreen
+import com.omerta.rootforge.ui.screens.pro.ProfessionalWorkbenchScreen
 import com.omerta.rootforge.ui.screens.selfflash.SelfFlashScreen
 import com.omerta.rootforge.ui.settings.SettingsScreen
 
@@ -22,14 +24,27 @@ sealed class Screen(val route: String, val label: String) {
     data object Access : Screen("access", "Access")
     data object Otg : Screen("otg", "OTG / USB")
     data object SelfFlash : Screen("self-flash", "Self Flash")
+    data object Professional : Screen("professional", "Pro")
+    data object Help : Screen("help", "Help")
     data object Settings : Screen("settings", "Settings")
 }
 
-val bottomNavItems = listOf(Screen.Home, Screen.AndroidTools, Screen.IosTools, Screen.Firmware, Screen.Access)
+val bottomNavItems = listOf(
+    Screen.Home,
+    Screen.AndroidTools,
+    Screen.IosTools,
+    Screen.Firmware,
+    Screen.Access,
+)
 
 @Composable
-fun OmertaRootforgeNavHost(navController: NavHostController = rememberNavController()) {
-    NavHost(navController = navController, startDestination = Screen.Home.route) {
+fun OmertaRootforgeNavHost(
+    navController: NavHostController = rememberNavController(),
+) {
+    NavHost(
+        navController = navController,
+        startDestination = Screen.Home.route,
+    ) {
         composable(Screen.Home.route) { HomeScreen(navController) }
         composable(Screen.AndroidTools.route) { AndroidToolsScreen(navController) }
         composable(Screen.IosTools.route) { IosToolsScreen(navController) }
@@ -37,6 +52,8 @@ fun OmertaRootforgeNavHost(navController: NavHostController = rememberNavControl
         composable(Screen.Access.route) { AccessScreen(navController) }
         composable(Screen.Otg.route) { OtgScreen(navController) }
         composable(Screen.SelfFlash.route) { SelfFlashScreen(navController) }
+        composable(Screen.Professional.route) { ProfessionalWorkbenchScreen(navController) }
+        composable(Screen.Help.route) { HelpCenterScreen(navController) }
         composable(Screen.Settings.route) { SettingsScreen(navController) }
     }
 }
