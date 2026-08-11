@@ -14,8 +14,8 @@ android {
         applicationId = "com.omerta.rootforge"
         minSdk = 24
         targetSdk = 35
-        versionCode = 21
-        versionName = "2.1.0-pro-private"
+        versionCode = 24
+        versionName = "2.2.2-complete-private"
     }
 
     val releaseKeystorePath = System.getenv("OMERTA_KEYSTORE_PATH")

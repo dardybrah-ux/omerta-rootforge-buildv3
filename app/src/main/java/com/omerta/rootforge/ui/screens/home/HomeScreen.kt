@@ -11,24 +11,37 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Android
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.PhoneIphone
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import com.omerta.rootforge.core.RuntimeModeManager
 import com.omerta.rootforge.ui.components.OmertaScaffold
 import com.omerta.rootforge.ui.navigation.Screen
 
 @Composable
 fun HomeScreen(navController: NavHostController) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val runtimeMode = remember { RuntimeModeManager(context) }
+    var offlineMode by remember { mutableStateOf(runtimeMode.offlineMode) }
+    var networkAvailable by remember { mutableStateOf(runtimeMode.networkAvailable()) }
+
     OmertaScaffold(navController, "OMERTA ROOTFORGE") { padding ->
         Column(
             modifier = Modifier
@@ -43,9 +56,85 @@ fun HomeScreen(navController: NavHostController) {
                 style = MaterialTheme.typography.titleLarge,
             )
             Text(
-                "App-first repair, servicing and authorized security testing. " +
-                    "Termux is used automatically when Android cannot perform the operation natively."
+                "Portable repair, flashing, recovery and authorized mobile-security workbench. " +
+                    "Native first; root or Termux engines when required."
             )
+
+            Card(Modifier.fillMaxWidth()) {
+                Column(
+                    Modifier.padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text("Runtime Mode", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        when {
+                            offlineMode ->
+                                "OFFLINE MODE — local/native/Termux operations remain available."
+                            networkAvailable ->
+                                "ONLINE MODE — local tools plus optional network features available."
+                            else ->
+                                "NO NETWORK — ROOTFORGE continues in offline-capable mode."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (offlineMode) {
+                            Button(
+                                onClick = {
+                                    offlineMode = true
+                                    runtimeMode.offlineMode = true
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) { Text("Offline") }
+                        } else {
+                            OutlinedButton(
+                                onClick = {
+                                    offlineMode = true
+                                    runtimeMode.offlineMode = true
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) { Text("Offline") }
+                        }
+
+                        if (!offlineMode) {
+                            Button(
+                                onClick = {
+                                    offlineMode = false
+                                    runtimeMode.offlineMode = false
+                                    networkAvailable = runtimeMode.networkAvailable()
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) { Text("Online / Auto") }
+                        } else {
+                            OutlinedButton(
+                                onClick = {
+                                    offlineMode = false
+                                    runtimeMode.offlineMode = false
+                                    networkAvailable = runtimeMode.networkAvailable()
+                                },
+                                modifier = Modifier.weight(1f),
+                            ) { Text("Online / Auto") }
+                        }
+                    }
+
+                    OutlinedButton(
+                        onClick = { networkAvailable = runtimeMode.networkAvailable() },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Refresh Network Status") }
+                }
+            }
+
+            HomeCard(
+                "Portable Flash Station",
+                "Flash another Android or Apple device over OTG with target locking, staging, SHA-256 and preflight",
+                Icons.Filled.FlashOn,
+            ) {
+                navController.navigate(Screen.ExternalFlash.route)
+            }
 
             HomeCard(
                 "Android Tools",
@@ -72,6 +161,14 @@ fun HomeScreen(navController: NavHostController) {
             }
 
             HomeCard(
+                "Install + Configure Tools",
+                "Install, repair and health-check ADB/Fastboot, MTK, Apple tools, Qualcomm EDL and Samsung Heimdall",
+                Icons.Filled.Build,
+            ) {
+                navController.navigate(Screen.ToolSetup.route)
+            }
+
+            HomeCard(
                 "Universal Tools",
                 "Firmware Vault, access control, hashes, bridge health and operation safety",
                 Icons.Filled.Build,
@@ -81,7 +178,7 @@ fun HomeScreen(navController: NavHostController) {
 
             HomeCard(
                 "Tools + Troubleshooting",
-                "Every tool explained: requirements, how to use it, common errors and first fixes",
+                "Every tool explained: requirements, usage, common errors and first fixes",
                 Icons.Filled.HelpOutline,
             ) {
                 navController.navigate(Screen.Help.route)

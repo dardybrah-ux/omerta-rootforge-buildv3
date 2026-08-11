@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import com.omerta.rootforge.core.TermuxBridgeManager
 import com.omerta.rootforge.ui.components.OmertaScaffold
+import com.omerta.rootforge.ui.components.ConsolePanel
 import kotlinx.coroutines.launch
 
 private data class HelpEntry(
@@ -201,6 +202,30 @@ private val entries = listOf(
         "Wrong header/partition type can make a device unbootable. Match the exact device and Android generation.",
     ),
     HelpEntry(
+        "External Flash Center",
+        "Flash / Repair",
+        "Turns the ROOTFORGE phone into a portable OTG flash station for authorized Android and Apple servicing.",
+        "Compatible target mode, Termux bridge, matching engine and staged firmware.",
+        "Home -> Portable Flash Station. Select engine -> Detect -> lock target -> stage firmware -> Preflight -> explicit confirmation -> execute.",
+        "Missing engine: use Install + Configure Tools. Multiple ADB/Fastboot devices require the exact serial. Critical partitions stay interlocked unless Expert Mode is enabled.",
+    ),
+    HelpEntry(
+        "Offline / Online Mode",
+        "Core",
+        "Keeps local diagnostics, flashing, hashing, extraction, ADB/Fastboot and already-installed Termux engines usable without a network.",
+        "Required engines and firmware must already exist locally for offline use.",
+        "Home -> Runtime Mode. Choose Offline to force local operation or Online/Auto to permit network-dependent features.",
+        "Downloads and tool updates require a working network; local tools do not.",
+    ),
+    HelpEntry(
+        "Tool Setup / Installer",
+        "Core / Setup",
+        "Installs, repairs, configures and health-checks ROOTFORGE command-line engines through the Termux bridge.",
+        "Termux installed, RUN_COMMAND permission and allow-external-apps=true. Package/source installation requires internet.",
+        "Home -> Install + Configure Tools. Configure Bridge first, then individual installers or Install / Repair All.",
+        "If a tool build fails, use Copy Log or Save Log from the Installer Console and repair that engine without flashing a device.",
+    ),
+    HelpEntry(
         "Operation Reports",
         "Forensics / Repair",
         "Collects device properties, battery/storage state, package inventory, logs and hashes for reproducible service records.",
@@ -290,17 +315,9 @@ fun HelpCenterScreen(navController: NavHostController) {
                 }
             }
 
-            Text("Health Console", style = MaterialTheme.typography.labelLarge)
-            Text(
-                output,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 120.dp, max = 220.dp)
-                    .background(Color.Black)
-                    .padding(8.dp),
-                color = Color(0xFF39FF14),
-                fontFamily = FontFamily.Monospace,
-                style = MaterialTheme.typography.bodySmall,
+            ConsolePanel(
+                text = output,
+                title = "Health Console",
             )
         }
     }

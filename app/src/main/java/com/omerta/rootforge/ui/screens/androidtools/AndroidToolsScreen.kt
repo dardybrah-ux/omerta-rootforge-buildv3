@@ -31,6 +31,7 @@ import com.omerta.rootforge.core.LocalDeviceManager
 import com.omerta.rootforge.core.LocalDeviceSnapshot
 import com.omerta.rootforge.core.TermuxBridgeManager
 import com.omerta.rootforge.ui.components.OmertaScaffold
+import com.omerta.rootforge.ui.components.ConsolePanel
 import com.omerta.rootforge.ui.navigation.Screen
 import kotlinx.coroutines.launch
 

@@ -32,6 +32,7 @@ import androidx.navigation.NavHostController
 import com.omerta.rootforge.core.CommandResult
 import com.omerta.rootforge.core.TermuxBridgeManager
 import com.omerta.rootforge.ui.components.OmertaScaffold
+import com.omerta.rootforge.ui.components.ConsolePanel
 import kotlinx.coroutines.launch
 
 @Composable
@@ -499,17 +500,9 @@ fun ProfessionalWorkbenchScreen(navController: NavHostController) {
                 ) { Text("Apple Diagnostic Tool Health") }
             }
 
-            Text("Console", style = MaterialTheme.typography.labelLarge)
-            Text(
-                output,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 220.dp)
-                    .background(Color.Black)
-                    .padding(10.dp),
-                color = Color(0xFF39FF14),
-                fontFamily = FontFamily.Monospace,
-                style = MaterialTheme.typography.bodySmall,
+            ConsolePanel(
+                text = output,
+                title = "Console",
             )
         }
     }
