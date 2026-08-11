@@ -1,14 +1,20 @@
-*.keystore
+
+# ROOTFORGE generated/local files
+# ROOTFORGE local build outputs
+**/__pycache__/
+**/build/
+*.aab
+*.apk
+*.before-material-fix
 *.jks
-local.properties
-.gradle/
-build/
-app/build/
+*.keystore
 *.log
+*.pyc
+*.pyo
+.gradle/
 .idea/
-*.iml
-backend/storage/
-backend/__pycache__/
-backend/app/__pycache__/
-backend/app/routers/__pycache__/
-.DS_Store
+.kotlin/
+.repair-backup-*/
+.rootforge-backup-*/
+.rootforge-kotlin-backup-*/
+local.properties

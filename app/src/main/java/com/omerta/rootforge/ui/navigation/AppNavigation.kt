@@ -15,7 +15,9 @@ import com.omerta.rootforge.ui.screens.iostools.IosToolsScreen
 import com.omerta.rootforge.ui.screens.otg.OtgScreen
 import com.omerta.rootforge.ui.screens.pro.ProfessionalWorkbenchScreen
 import com.omerta.rootforge.ui.screens.selfflash.SelfFlashScreen
+import com.omerta.rootforge.ui.screens.tcl.TclToolsScreen
 import com.omerta.rootforge.ui.screens.toolsetup.ToolSetupScreen
+import com.omerta.rootforge.ui.screens.workbench.UniversalWorkbenchScreen
 import com.omerta.rootforge.ui.settings.SettingsScreen
 
 sealed class Screen(val route: String, val label: String) {
@@ -28,6 +30,8 @@ sealed class Screen(val route: String, val label: String) {
     data object SelfFlash : Screen("self-flash", "Self Flash")
     data object ExternalFlash : Screen("external-flash", "Flash Center")
     data object Professional : Screen("professional", "Pro")
+    data object Universal : Screen("universal-workbench", "Workbench")
+    data object TclTools : Screen("tcl-tools", "TCL")
     data object ToolSetup : Screen("tool-setup", "Tool Setup")
     data object Help : Screen("help", "Help")
     data object Settings : Screen("settings", "Settings")
@@ -36,19 +40,16 @@ sealed class Screen(val route: String, val label: String) {
 val bottomNavItems = listOf(
     Screen.Home,
     Screen.AndroidTools,
+    Screen.Universal,
     Screen.IosTools,
     Screen.Firmware,
-    Screen.Access,
 )
 
 @Composable
 fun OmertaRootforgeNavHost(
     navController: NavHostController = rememberNavController(),
 ) {
-    NavHost(
-        navController = navController,
-        startDestination = Screen.Home.route,
-    ) {
+    NavHost(navController = navController, startDestination = Screen.Home.route) {
         composable(Screen.Home.route) { HomeScreen(navController) }
         composable(Screen.AndroidTools.route) { AndroidToolsScreen(navController) }
         composable(Screen.IosTools.route) { IosToolsScreen(navController) }
@@ -58,6 +59,8 @@ fun OmertaRootforgeNavHost(
         composable(Screen.SelfFlash.route) { SelfFlashScreen(navController) }
         composable(Screen.ExternalFlash.route) { ExternalFlashScreen(navController) }
         composable(Screen.Professional.route) { ProfessionalWorkbenchScreen(navController) }
+        composable(Screen.Universal.route) { UniversalWorkbenchScreen(navController) }
+        composable(Screen.TclTools.route) { TclToolsScreen(navController) }
         composable(Screen.ToolSetup.route) { ToolSetupScreen(navController) }
         composable(Screen.Help.route) { HelpCenterScreen(navController) }
         composable(Screen.Settings.route) { SettingsScreen(navController) }
