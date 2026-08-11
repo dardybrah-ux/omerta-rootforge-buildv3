@@ -55,3 +55,23 @@ done
 msg "DEFERRED: idevicerestore"
 msg "Apple core repair finished."
 exit 0
+
+
+# ROOTFORGE_IOS_FD_BEGIN
+msg "=== ANDROID FD-AWARE iOS TRANSPORT ==="
+
+ASSET_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+if bash "$ASSET_DIR/rootforge_ios_fd_install.sh"; then
+    msg "OK: iOS normal + Recovery/DFU transport installed"
+
+    if bash "$ASSET_DIR/rootforge_ios_wrappers_install.sh"; then
+        msg "OK: iOS command wrappers installed"
+    else
+        msg "FAILED: iOS command wrapper setup"
+    fi
+else
+    msg "FAILED: iOS Android-FD transport installation"
+fi
+# ROOTFORGE_IOS_FD_END
+

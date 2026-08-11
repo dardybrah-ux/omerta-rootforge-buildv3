@@ -97,3 +97,15 @@ msg "DEFERRED: idevicerestore -> Advanced Apple Restore only"
 msg "INSTALL COMPLETE"
 msg "LOG: $LOG"
 exit 0
+
+
+# ROOTFORGE_IOS_FD_MAIN_HOOK
+msg "=== iOS ANDROID-FD TRANSPORT FINALIZE ==="
+ASSET_DIR="$(cd "$(dirname "$0")" && pwd)"
+
+if [ -x "$ASSET_DIR/rootforge_ios_fd_install.sh" ]; then
+    timeout 1200 bash "$ASSET_DIR/rootforge_ios_fd_install.sh" || \
+        msg "FAILED: iOS Android-FD transport install"
+
+    bash "$ASSET_DIR/rootforge_ios_wrappers_install.sh" || true
+fi
