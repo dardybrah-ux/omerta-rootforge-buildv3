@@ -12,10 +12,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -25,6 +25,15 @@ jobs:
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
+
+      - name: Build embedded ROOTFORGE aarch64 offline toolpack
+        run: |
+          chmod +x scripts/build-offline-toolpack.py
+          python3 scripts/build-offline-toolpack.py
+          test -s app/src/main/assets/rootforge/offline/rootforge-termux-aarch64.tar.gz
+          test -s app/src/main/assets/rootforge/companions/termux.apk
+          test -s app/src/main/assets/rootforge/companions/termux-api.apk
+          ls -lh app/src/main/assets/rootforge/offline/ app/src/main/assets/rootforge/companions/
 
       - name: Restore permanent production signing key
         env:
@@ -51,13 +60,13 @@ jobs:
       - name: Upload private APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: OMERTA-ROOTFORGE-v2-private-apk
+          name: OMERTA-ROOTFORGE-v2.3.4-offline-firstuse-apk
           path: app/build/outputs/apk/release/app-release.apk
           retention-days: 30
 
       - name: Upload private AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: OMERTA-ROOTFORGE-v2-private-aab
+          name: OMERTA-ROOTFORGE-v2.3.4-offline-firstuse-aab
           path: app/build/outputs/bundle/release/app-release.aab
           retention-days: 30

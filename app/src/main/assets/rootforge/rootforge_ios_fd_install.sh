@@ -20,7 +20,11 @@ status() {
 
 status "ROOTFORGE iOS FD transport install starting"
 
-pkg update -y
+if [ "${ROOTFORGE_OFFLINE:-0}" != "1" ]; then
+    pkg update -y
+else
+    status "Offline mode: skipping pkg update"
+fi
 
 for P in \
     git clang make autoconf automake libtool pkg-config \
@@ -132,9 +136,14 @@ status "Building FD-aware usbmuxd"
 MUXSRC="$SRC/usbmuxd-android-fd"
 rm -rf "$MUXSRC"
 
-git clone --depth=1 \
-    https://github.com/libimobiledevice/usbmuxd.git \
-    "$MUXSRC"
+if [ "${ROOTFORGE_OFFLINE:-0}" = "1" ] && \
+   [ -d "${ROOTFORGE_OFFLINE_PACK:-}/src/usbmuxd-android-fd-seed" ]; then
+    cp -a "${ROOTFORGE_OFFLINE_PACK}/src/usbmuxd-android-fd-seed" "$MUXSRC"
+else
+    git clone --depth=1 \
+        https://github.com/libimobiledevice/usbmuxd.git \
+        "$MUXSRC"
+fi
 
 cd "$MUXSRC"
 
@@ -313,9 +322,14 @@ status "Building FD-aware libirecovery"
 IRECSRC="$SRC/libirecovery-android-fd"
 rm -rf "$IRECSRC"
 
-git clone --depth=1 \
-    https://github.com/libimobiledevice/libirecovery.git \
-    "$IRECSRC"
+if [ "${ROOTFORGE_OFFLINE:-0}" = "1" ] && \
+   [ -d "${ROOTFORGE_OFFLINE_PACK:-}/src/libirecovery-android-fd-seed" ]; then
+    cp -a "${ROOTFORGE_OFFLINE_PACK}/src/libirecovery-android-fd-seed" "$IRECSRC"
+else
+    git clone --depth=1 \
+        https://github.com/libimobiledevice/libirecovery.git \
+        "$IRECSRC"
+fi
 
 cd "$IRECSRC"
 
