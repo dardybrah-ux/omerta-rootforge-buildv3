@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
 import lzma
@@ -11,6 +12,7 @@ import sys
 import tarfile
 import tempfile
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -20,8 +22,16 @@ OUTDIR = ASSETS / "offline"
 ARCHIVE = OUTDIR / "rootforge-termux-aarch64.tar.gz"
 COMPANION_DIR = ASSETS / "companions"
 
-REPO = "https://packages.termux.dev/apt/termux-main"
-INDEX = f"{REPO}/dists/stable/main/binary-aarch64/Packages.xz"
+TERMUX_REPOS = (
+    "https://packages.termux.dev/apt/termux-main",
+    "https://termux.dev/packages",
+)
+
+INDEX_PATHS = (
+    "dists/stable/main/binary-aarch64/Packages",
+    "dists/stable/main/binary-aarch64/Packages.gz",
+    "dists/stable/main/binary-aarch64/Packages.xz",
+)
 
 REQUESTED = [
     "termux-api", "android-tools", "usbutils", "libusb",
@@ -72,6 +82,93 @@ def fetch(url: str, dst: Path) -> None:
     )
     with urllib.request.urlopen(req, timeout=120) as r, dst.open("wb") as f:
         shutil.copyfileobj(r, f)
+
+def load_termux_index(work: Path) -> tuple[str, str, str]:
+    """
+    Locate a usable official Termux aarch64 Packages index.
+
+    Prefer the current uncompressed Packages format, while retaining
+    gzip/xz compatibility and a second official Termux endpoint.
+    """
+    failures = []
+
+    for repo in TERMUX_REPOS:
+        for relative in INDEX_PATHS:
+            url = f"{repo}/{relative}"
+            dst = work / ("index-" + Path(relative).name)
+
+            try:
+                log(f"Trying Termux package index: {url}")
+                fetch(url, dst)
+
+                raw = dst.read_bytes()
+
+                if relative.endswith(".xz"):
+                    raw = lzma.decompress(raw)
+                elif relative.endswith(".gz"):
+                    raw = gzip.decompress(raw)
+
+                text = raw.decode("utf-8", errors="replace")
+
+                if "Package:" not in text or "Filename:" not in text:
+                    raise RuntimeError(
+                        "downloaded data is not a Debian Packages index"
+                    )
+
+                log(f"Using Termux package index: {url}")
+                return repo, url, text
+
+            except (
+                urllib.error.HTTPError,
+                urllib.error.URLError,
+                OSError,
+                EOFError,
+                lzma.LZMAError,
+                RuntimeError,
+            ) as exc:
+                failures.append(f"{url}: {exc}")
+                log(f"Index unavailable: {url} ({exc})")
+
+    raise RuntimeError(
+        "Unable to obtain a usable official Termux aarch64 package "
+        "index:\n" + "\n".join(failures)
+    )
+
+
+def fetch_termux_package(
+    filename: str,
+    preferred_repo: str,
+    dst: Path,
+) -> str:
+    """
+    Download a Termux .deb using the index repository first, then the
+    other official repository as a fallback.
+    """
+    repos = [preferred_repo] + [
+        repo for repo in TERMUX_REPOS if repo != preferred_repo
+    ]
+
+    failures = []
+
+    for repo in repos:
+        url = f"{repo}/{filename.lstrip('/')}"
+
+        try:
+            fetch(url, dst)
+            return url
+        except (
+            urllib.error.HTTPError,
+            urllib.error.URLError,
+            OSError,
+        ) as exc:
+            failures.append(f"{url}: {exc}")
+            log(f"Package endpoint unavailable: {url} ({exc})")
+
+    raise RuntimeError(
+        f"Unable to download Termux package {filename}:\n"
+        + "\n".join(failures)
+    )
+
 
 def parse_control(text: str):
     entries = []
@@ -224,11 +321,7 @@ def main() -> int:
             shutil.copy2(apk, companions / apk.name)
 
         log("Downloading Termux aarch64 package index")
-        index_xz = work / "Packages.xz"
-        fetch(INDEX, index_xz)
-        text = lzma.decompress(index_xz.read_bytes()).decode(
-            "utf-8", errors="replace"
-        )
+        package_repo, package_index, text = load_termux_index(work)
         entries = parse_control(text)
 
         by_name = {}
@@ -286,10 +379,13 @@ def main() -> int:
             if not filename:
                 log(f"WARN no Filename for {name}")
                 continue
-            url = f"{REPO}/{filename.lstrip('/')}"
             dst = debs / Path(filename).name
             log(f"Downloading {name}")
-            fetch(url, dst)
+            url = fetch_termux_package(
+                filename,
+                package_repo,
+                dst,
+            )
             expected = e.get("SHA256", "").lower()
             if expected:
                 actual = hashlib.sha256(dst.read_bytes()).hexdigest()
@@ -349,7 +445,8 @@ def main() -> int:
             "rootforge_version": "2.3.4",
             "arch": "aarch64",
             "created_epoch": int(time.time()),
-            "termux_repo": REPO,
+            "termux_repo": package_repo,
+            "termux_index": package_index,
             "requested_packages": REQUESTED,
             "missing_requested_packages": sorted(missing),
             "resolved_packages": package_manifest,
