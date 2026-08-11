@@ -1,7 +1,20 @@
 
+# ROOTFORGE generated/local files
 # ROOTFORGE local build outputs
+**/__pycache__/
 **/build/
+*.aab
+*.apk
+*.before-material-fix
+*.jks
 *.keystore
 *.log
+*.pyc
+*.pyo
 .gradle/
+.idea/
+.kotlin/
+.repair-backup-*/
+.rootforge-backup-*/
+.rootforge-kotlin-backup-*/
 local.properties
