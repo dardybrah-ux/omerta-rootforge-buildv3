@@ -1,14 +1,7 @@
+
+# ROOTFORGE local build outputs
+**/build/
 *.keystore
-*.jks
-local.properties
-.gradle/
-build/
-app/build/
 *.log
-.idea/
-*.iml
-backend/storage/
-backend/__pycache__/
-backend/app/__pycache__/
-backend/app/routers/__pycache__/
-.DS_Store
+.gradle/
+local.properties
