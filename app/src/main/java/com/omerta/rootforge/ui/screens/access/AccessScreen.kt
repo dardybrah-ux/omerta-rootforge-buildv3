@@ -97,7 +97,7 @@ fun AccessScreen(navController: NavHostController) {
                 OutlinedButton(onClick = {
                     scope.launch {
                         busy = true
-                        val cmd = "for x in adb fastboot mtk edl heimdall irecovery idevice_id ideviceinfo idevicebackup2 ideviceinstaller idevicerestore; do printf '%-20s' \"$x\"; command -v \"$x\" || echo MISSING; done"
+                        val cmd = "for x in adb fastboot mtk edl heimdall irecovery idevice_id ideviceinfo idevicebackup2 ideviceinstaller idevicerestore; do printf '%-20s' \"\$x\"; command -v \"\$x\" || echo MISSING; done"
                         val r = bridge.run(cmd)
                         output = "TOOL HEALTH\n${r.combined}"
                         busy = false

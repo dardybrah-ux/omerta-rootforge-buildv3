@@ -58,7 +58,7 @@ fun IosToolsScreen(navController: NavHostController) {
                     Text("Uses libimobiledevice/libirecovery through the Termux bridge where Android-native Apple protocols are not yet available.")
                 }
             }
-            Button(onClick = { run("for x in idevice_id ideviceinfo idevicepair idevicebackup2 ideviceinstaller ideviceenterrecovery irecovery idevicerestore; do printf '%-22s' \"$x\"; command -v \"$x\" || echo MISSING; done") }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Apple Tool Health Check") }
+            Button(onClick = { run("for x in idevice_id ideviceinfo idevicepair idevicebackup2 ideviceinstaller ideviceenterrecovery irecovery idevicerestore; do printf '%-22s' \"\$x\"; command -v \"\$x\" || echo MISSING; done") }, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Apple Tool Health Check") }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = { run("idevice_id -l 2>&1") }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Detect iOS") }
                 OutlinedButton(onClick = { run("ideviceinfo 2>&1") }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Device Info") }
@@ -68,7 +68,7 @@ fun IosToolsScreen(navController: NavHostController) {
                 OutlinedButton(onClick = { run("irecovery -q 2>&1") }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Recovery / DFU") }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { run("UDID=$(idevice_id -l 2>/dev/null | head -1); if [ -n \"$UDID\" ]; then ideviceenterrecovery \"$UDID\"; else echo 'No normal-mode iOS device detected'; exit 1; fi") }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Enter Recovery") }
+                OutlinedButton(onClick = { run("UDID=$(idevice_id -l 2>/dev/null | head -1); if [ -n \"\$UDID\" ]; then ideviceenterrecovery \"\$UDID\"; else echo 'No normal-mode iOS device detected'; exit 1; fi") }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Enter Recovery") }
                 OutlinedButton(onClick = { run("irecovery -n 2>&1") }, enabled = !busy, modifier = Modifier.weight(1f)) { Text("Exit Recovery") }
             }
             OutlinedButton(
