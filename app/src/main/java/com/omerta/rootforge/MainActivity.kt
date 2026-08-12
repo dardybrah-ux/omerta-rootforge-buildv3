@@ -1,6 +1,7 @@
 package com.omerta.rootforge
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -29,7 +30,11 @@ class MainActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             EmbeddedCompanionExporter(applicationContext).exportAll()
-            firstUseBootstrap.tryBootstrap()
+            try {
+                firstUseBootstrap.tryBootstrap()
+            } catch (t: Throwable) {
+                Log.e("ROOTFORGE", "First-use bootstrap failed", t)
+            }
         }
 
         setContent {
@@ -42,7 +47,11 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch {
-            firstUseBootstrap.tryBootstrap()
+            try {
+                firstUseBootstrap.tryBootstrap()
+            } catch (t: Throwable) {
+                Log.e("ROOTFORGE", "Resume bootstrap failed", t)
+            }
         }
     }
 }

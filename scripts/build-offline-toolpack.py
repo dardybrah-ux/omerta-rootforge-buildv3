@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "app" / "src" / "main" / "assets" / "rootforge"
 OUTDIR = ASSETS / "offline"
-ARCHIVE = OUTDIR / "rootforge-termux-aarch64.tar.gz"
+ARCHIVE = OUTDIR / "rootforge-termux-aarch64.rfpack"
 COMPANION_DIR = ASSETS / "companions"
 
 TERMUX_REPOS = (
@@ -78,7 +78,7 @@ def fetch(url: str, dst: Path) -> None:
     dst.parent.mkdir(parents=True, exist_ok=True)
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "OMERTA-ROOTFORGE-offline-builder/2.3.4"},
+        headers={"User-Agent": "OMERTA-ROOTFORGE-offline-builder/2.3.5"},
     )
     with urllib.request.urlopen(req, timeout=120) as r, dst.open("wb") as f:
         shutil.copyfileobj(r, f)
@@ -250,7 +250,7 @@ def download_latest_github_apk(
     req = urllib.request.Request(
         api,
         headers={
-            "User-Agent": "OMERTA-ROOTFORGE-offline-builder/2.3.4",
+            "User-Agent": "OMERTA-ROOTFORGE-offline-builder/2.3.5",
             "Accept": "application/vnd.github+json",
         },
     )
@@ -442,7 +442,7 @@ def main() -> int:
             shutil.copy2(sh, scripts / sh.name)
 
         manifest = {
-            "rootforge_version": "2.3.4",
+            "rootforge_version": "2.3.5",
             "arch": "aarch64",
             "created_epoch": int(time.time()),
             "termux_repo": package_repo,
@@ -462,7 +462,7 @@ def main() -> int:
             tf.add(pack, arcname="rootforge-offline")
 
     digest = hashlib.sha256(ARCHIVE.read_bytes()).hexdigest()
-    (OUTDIR / "rootforge-termux-aarch64.tar.gz.sha256").write_text(
+    (OUTDIR / "rootforge-termux-aarch64.rfpack.sha256").write_text(
         f"{digest}  {ARCHIVE.name}\n"
     )
     log(

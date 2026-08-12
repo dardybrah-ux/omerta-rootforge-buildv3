@@ -16,11 +16,13 @@ import java.util.concurrent.atomic.AtomicBoolean
 class FirstUseBootstrapManager(private val context: Context) {
     companion object {
         private const val PACK_ASSET =
-            "rootforge/offline/rootforge-termux-aarch64.tar.gz"
+            "rootforge/offline/rootforge-termux-aarch64.rfpack"
+        private const val CHECKSUM_ASSET =
+            "rootforge/offline/rootforge-termux-aarch64.rfpack.sha256"
         private const val SCRIPT_ASSET =
             "rootforge/rootforge_offline_firstuse.sh"
         private const val MARKER =
-            "\$HOME/.rootforge/state/offline-v2.3.4.ok"
+            "\$HOME/.rootforge/state/offline-v2.3.5.ok"
     }
 
     private val running = AtomicBoolean(false)
@@ -28,6 +30,7 @@ class FirstUseBootstrapManager(private val context: Context) {
 
     suspend fun tryBootstrap(): CommandResult? {
         if (!running.compareAndSet(false, true)) return null
+
         try {
             if (!bridge.isInstalled() || !bridge.permissionGranted()) return null
 
@@ -37,7 +40,22 @@ class FirstUseBootstrapManager(private val context: Context) {
             if (!supported) {
                 return CommandResult(
                     -2,
-                    stderr = "Embedded ROOTFORGE v2.3.4 toolpack currently targets aarch64."
+                    stderr = "Embedded ROOTFORGE v2.3.5 toolpack currently targets aarch64."
+                )
+            }
+
+            val assetsReady = withContext(Dispatchers.IO) {
+                runCatching {
+                    context.assets.open(PACK_ASSET).use { }
+                    context.assets.open(CHECKSUM_ASSET).use { }
+                    context.assets.open(SCRIPT_ASSET).use { }
+                    true
+                }.getOrDefault(false)
+            }
+            if (!assetsReady) {
+                return CommandResult(
+                    -3,
+                    stderr = "Embedded ROOTFORGE v2.3.5 offline asset is missing."
                 )
             }
 
@@ -57,9 +75,30 @@ class FirstUseBootstrapManager(private val context: Context) {
                 Base64.NO_WRAP
             )
 
+            val expectedSha = withContext(Dispatchers.IO) {
+                context.assets.open(CHECKSUM_ASSET)
+                    .bufferedReader()
+                    .use {
+                        it.readText()
+                            .trim()
+                            .split(Regex("\\s+"))
+                            .first()
+                            .lowercase()
+                    }
+            }
+
+            if (!expectedSha.matches(Regex("[0-9a-f]{64}"))) {
+                return CommandResult(
+                    -4,
+                    stderr = "Embedded ROOTFORGE checksum is invalid."
+                )
+            }
+
             return coroutineScope {
                 OneShotAssetServer(context, PACK_ASSET).use { server ->
-                    val serving = async(Dispatchers.IO) { server.serveOnce() }
+                    val serving = async(Dispatchers.IO) {
+                        runCatching { server.serveOnce() }
+                    }
 
                     val command = """
                         set -e
@@ -82,6 +121,14 @@ class FirstUseBootstrapManager(private val context: Context) {
                         }
 
                         fetch_pack
+
+                        ACTUAL="${'$'}(sha256sum "${'$'}DEST" | awk '{print ${'$'}1}')"
+                        if [ "${'$'}ACTUAL" != "$expectedSha" ]; then
+                          echo "ROOTFORGE offline payload SHA256 mismatch." >&2
+                          rm -f "${'$'}DEST"
+                          exit 68
+                        fi
+
                         printf '%s' '$scriptB64' | base64 -d > "${'$'}RF/offline-firstuse.sh"
                         chmod 700 "${'$'}RF/offline-firstuse.sh"
                         exec bash "${'$'}RF/offline-firstuse.sh" "${'$'}DEST"
@@ -93,10 +140,26 @@ class FirstUseBootstrapManager(private val context: Context) {
                         server.close()
                     }
 
-                    runCatching { serving.await() }
+                    val serverFailure = serving.await().exceptionOrNull()
+                    if (serverFailure != null && result.exitCode == 0) {
+                        return@use CommandResult(
+                            -5,
+                            stdout = result.stdout,
+                            stderr = "Offline asset server failed: " +
+                                (serverFailure.message
+                                    ?: serverFailure.javaClass.simpleName)
+                        )
+                    }
+
                     result
                 }
             }
+        } catch (t: Throwable) {
+            return CommandResult(
+                -6,
+                stderr = "Offline bootstrap error: " +
+                    (t.message ?: t.javaClass.simpleName)
+            )
         } finally {
             running.set(false)
         }
@@ -121,6 +184,7 @@ private class OneShotAssetServer(
         val socket = server.accept()
         socket.use { client ->
             consumeRequestHeaders(client)
+
             val out = client.getOutputStream().buffered()
             out.write(
                 (
@@ -130,6 +194,7 @@ private class OneShotAssetServer(
                     "Connection: close\r\n\r\n"
                 ).toByteArray(Charsets.US_ASCII)
             )
+
             context.assets.open(assetPath).use { input ->
                 input.copyTo(out, 256 * 1024)
             }
@@ -142,15 +207,20 @@ private class OneShotAssetServer(
         var previous = -1
         var current: Int
         var matched = 0
+
         while (true) {
             current = input.read()
             if (current < 0) break
+
             matched = when {
-                previous == '\r'.code && current == '\n'.code && matched == 0 -> 1
+                previous == '\r'.code &&
+                    current == '\n'.code &&
+                    matched == 0 -> 1
                 matched == 1 && current == '\r'.code -> 2
                 matched == 2 && current == '\n'.code -> 3
                 else -> 0
             }
+
             if (matched == 3) break
             previous = current
         }

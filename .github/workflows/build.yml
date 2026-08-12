@@ -30,7 +30,8 @@ jobs:
         run: |
           chmod +x scripts/build-offline-toolpack.py
           python3 scripts/build-offline-toolpack.py
-          test -s app/src/main/assets/rootforge/offline/rootforge-termux-aarch64.tar.gz
+          test -s app/src/main/assets/rootforge/offline/rootforge-termux-aarch64.rfpack
+          test -s app/src/main/assets/rootforge/offline/rootforge-termux-aarch64.rfpack.sha256
           test -s app/src/main/assets/rootforge/companions/termux.apk
           test -s app/src/main/assets/rootforge/companions/termux-api.apk
           ls -lh app/src/main/assets/rootforge/offline/ app/src/main/assets/rootforge/companions/
@@ -39,14 +40,21 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.OMERTA_KEYSTORE_B64 }}
         run: |
-          test -n "$KEYSTORE_B64" || { echo "Missing OMERTA_KEYSTORE_B64 secret"; exit 1; }
-          printf '%s' "$KEYSTORE_B64" | base64 --decode > app/omerta-release.keystore
+          test -n "$KEYSTORE_B64" || {
+            echo "Missing OMERTA_KEYSTORE_B64 secret"
+            exit 1
+          }
+          printf '%s' "$KEYSTORE_B64" |
+            base64 --decode > app/omerta-release.keystore
           chmod 600 app/omerta-release.keystore
 
       - name: Configure CI Gradle memory
         run: |
-          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8/' gradle.properties
-          grep -q '^org.gradle.workers.max=' gradle.properties || echo 'org.gradle.workers.max=2' >> gradle.properties
+          sed -i \
+            's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8/' \
+            gradle.properties
+          grep -q '^org.gradle.workers.max=' gradle.properties ||
+            echo 'org.gradle.workers.max=2' >> gradle.properties
 
       - name: Build permanently signed private release APK and AAB
         env:
@@ -57,16 +65,74 @@ jobs:
         run: |
           ./gradlew clean assembleRelease bundleRelease --no-daemon --stacktrace
 
+      - name: Verify embedded offline payload inside final APK and AAB
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          import zipfile
+          from pathlib import Path
+
+          rel = "rootforge/offline/rootforge-termux-aarch64.rfpack"
+
+          def verify(path, prefix):
+              archive = Path(path)
+              with zipfile.ZipFile(archive) as z:
+                  name = prefix + rel
+                  data = z.read(name)
+                  expected = (
+                      z.read(prefix + rel + ".sha256")
+                      .decode()
+                      .split()[0]
+                      .lower()
+                  )
+                  actual = hashlib.sha256(data).hexdigest()
+
+                  if len(data) < 100 * 1024 * 1024:
+                      raise SystemExit(
+                          f"{archive}: embedded payload too small"
+                      )
+                  if data[:2] != b"\x1f\x8b":
+                      raise SystemExit(
+                          f"{archive}: rfpack is not gzip data"
+                      )
+                  if actual != expected:
+                      raise SystemExit(
+                          f"{archive}: SHA256 mismatch"
+                      )
+                  if z.getinfo(name).compress_type != zipfile.ZIP_STORED:
+                      raise SystemExit(
+                          f"{archive}: rfpack was recompressed"
+                      )
+
+                  z.getinfo(prefix + "rootforge/companions/termux.apk")
+                  z.getinfo(prefix + "rootforge/companions/termux-api.apk")
+
+                  print(
+                      f"FINAL_PAYLOAD_OK {archive} "
+                      f"{len(data)/1024/1024:.1f} MiB "
+                      f"SHA256={actual}"
+                  )
+
+          verify(
+              "app/build/outputs/apk/release/app-release.apk",
+              "assets/",
+          )
+          verify(
+              "app/build/outputs/bundle/release/app-release.aab",
+              "base/assets/",
+          )
+          PY
+
       - name: Upload private APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: OMERTA-ROOTFORGE-v2.3.4-offline-firstuse-apk
+          name: OMERTA-ROOTFORGE-v2.3.5-rfpack-offline-apk
           path: app/build/outputs/apk/release/app-release.apk
           retention-days: 30
 
       - name: Upload private AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: OMERTA-ROOTFORGE-v2.3.4-offline-firstuse-aab
+          name: OMERTA-ROOTFORGE-v2.3.5-rfpack-offline-aab
           path: app/build/outputs/bundle/release/app-release.aab
           retention-days: 30

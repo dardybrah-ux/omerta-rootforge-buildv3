@@ -3,7 +3,7 @@ set -euo pipefail
 
 ARCHIVE="${1:-}"
 RF="$HOME/.rootforge"
-PACKROOT="$RF/offline/v2.3.4"
+PACKROOT="$RF/offline/v2.3.5"
 SRC="$RF/src"
 BIN="$RF/bin"
 VENV="$RF/venvs"
@@ -21,7 +21,7 @@ if [ -z "$ARCHIVE" ] || [ ! -s "$ARCHIVE" ]; then
   exit 2
 fi
 
-msg "=== ROOTFORGE v2.3.4 EMBEDDED OFFLINE FIRST USE ==="
+msg "=== ROOTFORGE v2.3.5 EMBEDDED OFFLINE FIRST USE ==="
 msg "VPN: not included"
 
 rm -rf "$PACKROOT/rootforge-offline"
@@ -196,7 +196,7 @@ do
   fi
 done
 
-date -Iseconds > "$STATE/offline-v2.3.4.ok"
+date -Iseconds > "$STATE/offline-v2.3.5.ok"
 msg "OFFLINE FIRST-USE CONFIGURATION COMPLETE"
 msg "Offline pack retained at: $PACKROOT"
 msg "Log: $LOG"

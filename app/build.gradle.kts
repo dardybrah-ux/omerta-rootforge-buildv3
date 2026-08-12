@@ -14,8 +14,8 @@ android {
         applicationId = "com.omerta.rootforge"
         minSdk = 24
         targetSdk = 35
-        versionCode = 29
-        versionName = "2.3.4-offline-firstuse-private"
+        versionCode = 30
+        versionName = "2.3.5-rfpack-offline-private"
     }
 
     val releaseKeystorePath = System.getenv("OMERTA_KEYSTORE_PATH")
@@ -45,7 +45,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
-    androidResources { noCompress += "gz"; noCompress += "apk" }
+    androidResources { noCompress += "gz"; noCompress += "apk"; noCompress += "rfpack" }
     packaging { resources.excludes.add("/META-INF/{AL2.0,LGPL2.1}") }
 }
 
