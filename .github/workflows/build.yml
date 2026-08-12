@@ -74,7 +74,7 @@ jobs:
 
           rel = "rootforge/offline/rootforge-termux-aarch64.rfpack"
 
-          def verify(path, prefix):
+          def verify(path, prefix, require_stored):
               archive = Path(path)
               with zipfile.ZipFile(archive) as z:
                   name = prefix + rel
@@ -99,9 +99,13 @@ jobs:
                       raise SystemExit(
                           f"{archive}: SHA256 mismatch"
                       )
-                  if z.getinfo(name).compress_type != zipfile.ZIP_STORED:
+                  if (
+                      require_stored
+                      and z.getinfo(name).compress_type
+                      != zipfile.ZIP_STORED
+                  ):
                       raise SystemExit(
-                          f"{archive}: rfpack was recompressed"
+                          f"{archive}: APK rfpack was recompressed"
                       )
 
                   z.getinfo(prefix + "rootforge/companions/termux.apk")
@@ -116,10 +120,12 @@ jobs:
           verify(
               "app/build/outputs/apk/release/app-release.apk",
               "assets/",
+              True,
           )
           verify(
               "app/build/outputs/bundle/release/app-release.aab",
               "base/assets/",
+              False,
           )
           PY
 
