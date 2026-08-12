@@ -14,8 +14,8 @@ android {
         applicationId = "com.omerta.rootforge"
         minSdk = 24
         targetSdk = 35
-        versionCode = 30
-        versionName = "2.3.5-rfpack-offline-private"
+        versionCode = 31
+        versionName = "2.3.6-owner-vault-battery-private"
     }
 
     val releaseKeystorePath = System.getenv("OMERTA_KEYSTORE_PATH")
@@ -62,6 +62,7 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.8.5")
     implementation("androidx.datastore:datastore-preferences:1.1.1")
     implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("androidx.biometric:biometric:1.1.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("com.google.dagger:hilt-android:2.52")
     ksp("com.google.dagger:hilt-android-compiler:2.52")

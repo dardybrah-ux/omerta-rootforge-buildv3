@@ -36,8 +36,14 @@ class TermuxBridgeManager(private val context: Context) {
     fun permissionGranted(): Boolean =
         context.checkSelfPermission(RUN_PERMISSION) == PackageManager.PERMISSION_GRANTED
 
-    suspend fun run(command: String, timeoutMs: Long = 180_000L): CommandResult = withTimeout(timeoutMs) {
-        if (!isInstalled()) return@withTimeout CommandResult(-1, stderr = "Termux is not installed")
+    suspend fun run(
+        command: String,
+        timeoutMs: Long = 180_000L,
+    ): CommandResult = withTimeout(timeoutMs) {
+        if (!isInstalled()) {
+            return@withTimeout CommandResult(-1, stderr = "Termux is not installed")
+        }
+
         suspendCancellableCoroutine { cont ->
             val action = "${context.packageName}.TERMUX_RESULT.${UUID.randomUUID()}"
             var registered = false
@@ -58,14 +64,20 @@ class TermuxBridgeManager(private val context: Context) {
                     val stderr = result?.getString("stderr").orEmpty()
                     val exit = result?.getInt("exitCode", -1) ?: -1
                     cleanup()
-                    if (cont.isActive) cont.resume(CommandResult(exit, stdout, stderr))
+                    if (cont.isActive) {
+                        cont.resume(CommandResult(exit, stdout, stderr))
+                    }
                 }
             }
 
             try {
                 val filter = IntentFilter(action)
                 if (Build.VERSION.SDK_INT >= 33) {
-                    context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+                    context.registerReceiver(
+                        receiver,
+                        filter,
+                        Context.RECEIVER_NOT_EXPORTED,
+                    )
                 } else {
                     @Suppress("DEPRECATION")
                     context.registerReceiver(receiver, filter)
@@ -74,22 +86,48 @@ class TermuxBridgeManager(private val context: Context) {
 
                 val resultIntent = Intent(action).setPackage(context.packageName)
                 val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
-                val pending = PendingIntent.getBroadcast(context, action.hashCode(), resultIntent, flags)
+                val pending = PendingIntent.getBroadcast(
+                    context,
+                    action.hashCode(),
+                    resultIntent,
+                    flags,
+                )
+
+                // Termux RUN_COMMAND is asynchronous. Previously the Android coroutine
+                // could time out while the child command kept running. Wrap the real
+                // command with coreutils timeout so the Termux-side process tree is
+                // terminated before the Android-side wait expires.
+                val childSeconds = maxOf(1L, (timeoutMs - 5_000L) / 1_000L)
+                val quotedCommand = shellQuote(command)
+                val guardedCommand =
+                    "exec timeout -k 5s ${childSeconds}s " +
+                        "/data/data/com.termux/files/usr/bin/bash -lc $quotedCommand"
 
                 val runIntent = Intent(ACTION_RUN).apply {
                     setClassName(TERMUX_PACKAGE, SERVICE)
                     putExtra(EXTRA_PATH, "/data/data/com.termux/files/usr/bin/bash")
-                    putExtra(EXTRA_ARGS, arrayOf("-lc", command))
+                    putExtra(EXTRA_ARGS, arrayOf("-lc", guardedCommand))
                     putExtra(EXTRA_WORKDIR, "/data/data/com.termux/files/home")
                     putExtra(EXTRA_BACKGROUND, true)
                     putExtra(EXTRA_PENDING, pending)
                 }
+
                 context.startService(runIntent)
                 cont.invokeOnCancellation { cleanup() }
             } catch (t: Throwable) {
                 cleanup()
-                if (cont.isActive) cont.resume(CommandResult(-1, stderr = t.message ?: t.javaClass.simpleName))
+                if (cont.isActive) {
+                    cont.resume(
+                        CommandResult(
+                            -1,
+                            stderr = t.message ?: t.javaClass.simpleName,
+                        )
+                    )
+                }
             }
         }
     }
+
+    private fun shellQuote(value: String): String =
+        "'" + value.replace("'", "'\"'\"'") + "'"
 }

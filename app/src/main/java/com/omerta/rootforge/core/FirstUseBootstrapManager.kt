@@ -27,8 +27,18 @@ class FirstUseBootstrapManager(private val context: Context) {
 
     private val running = AtomicBoolean(false)
     private val bridge = TermuxBridgeManager(context)
+    private val prefs = context.getSharedPreferences(
+        "rootforge_bootstrap_state",
+        Context.MODE_PRIVATE,
+    )
 
     suspend fun tryBootstrap(): CommandResult? {
+        if (prefs.getBoolean("offline_v2_3_5_ready", false)) {
+            return CommandResult(
+                0,
+                stdout = "Embedded ROOTFORGE toolpack already prepared.",
+            )
+        }
         if (!running.compareAndSet(false, true)) return null
 
         try {
@@ -63,7 +73,10 @@ class FirstUseBootstrapManager(private val context: Context) {
                 "test -f $MARKER",
                 timeoutMs = 15_000L
             )
-            if (marker.exitCode == 0) return marker
+            if (marker.exitCode == 0) {
+                prefs.edit().putBoolean("offline_v2_3_5_ready", true).apply()
+                return marker
+            }
 
             val script = withContext(Dispatchers.IO) {
                 context.assets.open(SCRIPT_ASSET)
@@ -151,6 +164,11 @@ class FirstUseBootstrapManager(private val context: Context) {
                         )
                     }
 
+                    if (result.exitCode == 0) {
+                        prefs.edit()
+                            .putBoolean("offline_v2_3_5_ready", true)
+                            .apply()
+                    }
                     result
                 }
             }
